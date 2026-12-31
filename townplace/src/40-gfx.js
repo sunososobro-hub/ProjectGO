@@ -29,6 +29,7 @@ import { createDiamond, inDiamondClearing } from './62-diamond.js';
 import { stepWorld } from './30-ai.js';
 import { defaultSave, resolveDoll } from './35-doll.js';
 import { applyPost, createDynamicResolution } from './45-post.js';
+import { warmThenStart } from './81-warmup.js';
 import { hudParts, setupConsole, createFeedback } from './60-ui.js';
 import { setupHotkeys } from './50-input.js';
 import { setupEventBanner } from './65-event-banner.js';
@@ -3014,7 +3015,7 @@ export function start(seedInput, regionId = 'main') {
   }
   pruneGeometryAttributes(scene); // before first render: no upload
   markMilestone('controllable'); // scene built, main button clickable
-  requestAnimationFrame(frame);
+  warmThenStart(THREE, { renderer, scene, camera, offscreen: !!dof }, () => requestAnimationFrame(frame)); // ?warmup=1, else starts at once
 
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
