@@ -29,6 +29,7 @@ import { createDiamond, inDiamondClearing } from './62-diamond.js';
 import { stepWorld } from './30-ai.js';
 import { defaultSave, resolveDoll } from './35-doll.js';
 import { applyPost, createDynamicResolution } from './45-post.js';
+import { addSharedProps } from './82-shared-props.js';
 import { hudParts, setupConsole, createFeedback } from './60-ui.js';
 import { setupHotkeys } from './50-input.js';
 import { setupEventBanner } from './65-event-banner.js';
@@ -2384,6 +2385,11 @@ export function start(seedInput, regionId = 'main') {
     const approach = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 6.6, 1, 1, 7), paper(0xe8dcc3)); // segmented: planet bend, see river
     approach.position.set(3.5, groundY(3.5, 8.2, LIFT.approach), 8.2);
     scene.add(approach);
+    // Street lamps along the approach, arm over the path (?props=1).
+    const lamp = (x, z, turn) => ({ x, y: groundY(x, z), z, turn });
+    addSharedProps(THREE, { scene, paper, places: { street_lamp: [
+      lamp(2.75, 6.0, Math.PI / 2), lamp(4.25, 7.6, -Math.PI / 2), lamp(2.75, 9.4, Math.PI / 2), lamp(4.25, 11.0, -Math.PI / 2),
+    ] } });
   } else {
     const approach = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 8.5, 1, 1, 9), paper(0xe8dcc3)); // segmented: planet bend, see river
     approach.position.set(0, groundY(0, 3.25, LIFT.road), 3.25);
