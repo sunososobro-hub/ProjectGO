@@ -37,6 +37,7 @@
 import * as THREE from 'three';
 import { scene, params, terrainHeight, roadHeight, roadCollisionState } from './engine.js';
 import { model, modelCenter, charPos, loadOsmFull } from './state.js';
+import { sharedMaterial } from './shared-materials.js';
 
 const DEFAULT_LANES = {
   primary: 4, secondary: 3, tertiary: 2, residential: 2,
@@ -234,10 +235,11 @@ async function build() {
   const group = new THREE.Group();
   group.name = 'osm-road-4d';
 
-  const mat = (color, off) => new THREE.MeshStandardMaterial({
+  // code: shared material code, only drawn differently under ?materials=1.
+  const mat = (color, off, code) => sharedMaterial(new THREE.MeshStandardMaterial({
     color, roughness: 1, metalness: 0, side: THREE.DoubleSide,
     polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off,
-  });
+  }), code);
   const parkB = new GeoBucket(), paveB = new GeoBucket(),
         roadB = new GeoBucket(), pedB = new GeoBucket(), dashB = new GeoBucket();
 
@@ -355,12 +357,12 @@ async function build() {
       }
     }
   }
-  group.add(deckB.build(mat(0x3a3f45, -3), 3));
-  group.add(pierB.build(mat(0x6b7280, 0), 3));
-  group.add(parkB.build(mat(0x4e7d3e, -1), 1));
-  group.add(paveB.build(mat(0x848b91, -2), 2));
-  group.add(pedB.build(mat(0xb8a88f, -3), 3));
-  group.add(roadB.build(mat(0x33373c, -3), 3));
+  group.add(deckB.build(mat(0x3a3f45, -3, 'asphalt'), 3));
+  group.add(pierB.build(mat(0x6b7280, 0, 'concrete'), 3));
+  group.add(parkB.build(mat(0x4e7d3e, -1, 'grass'), 1));
+  group.add(paveB.build(mat(0x848b91, -2, 'paving_stones'), 2));
+  group.add(pedB.build(mat(0xb8a88f, -3, 'paving_stones'), 3));
+  group.add(roadB.build(mat(0x33373c, -3, 'asphalt'), 3));
   group.add(dashB.build(mat(0xf2ead8, -4), 4));
 
   const labels = [...labelBest.values()].filter((l) => l.total > 60 && l.mid)
