@@ -40,6 +40,7 @@ import { prewarmMergeWorker, mergeBuildings } from './merge-client.js';
 import { buildStreetTrees } from './trees.js';
 import { buildStreetProps } from './street-props.js';
 import { buildGrounding } from './grounding.js';
+import { warmScene } from './warmup.js';
 import { getManifest } from './manifest.js';
 import { markMilestone, markFunnel } from './diag.js';
 import {
@@ -515,6 +516,7 @@ function finishBuildingsLoad() {
       console.warn('distant silhouette failed to load, continuing without it', err);
     });
   }
+  warmScene({ renderer, scene, camera }); // no-op unless ?warmup=1
 }
 
 // ?proc=1 buildings half: fetch the AABB data (same file camera

@@ -35,8 +35,9 @@
 // graph-only (no surface mesh); layer>0 (flyover/bridge) likewise
 // until deck heights exist. Default off = no fetch, no DOM, no mesh.
 import * as THREE from 'three';
-import { scene, params, terrainHeight, roadHeight, roadCollisionState } from './engine.js';
+import { scene, camera, renderer, params, terrainHeight, roadHeight, roadCollisionState } from './engine.js';
 import { model, modelCenter, charPos, loadOsmFull } from './state.js';
+import { warmScene } from './warmup.js';
 
 const DEFAULT_LANES = {
   primary: 4, secondary: 3, tertiary: 2, residential: 2,
@@ -372,6 +373,7 @@ async function build() {
     group.add(sp);
   }
   scene.add(group);
+  warmScene({ renderer, scene, camera }); // no-op unless ?warmup=1
 
   // --- junction node graph (all ways, tunnel/layer flagged) ---
   const adj = new Map();
