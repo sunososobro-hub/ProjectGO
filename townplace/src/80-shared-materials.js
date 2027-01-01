@@ -15,7 +15,7 @@ const MODE = typeof location === 'undefined' ? null
   : new URLSearchParams(location.search).get('materials');
 const ON = MODE === '1' || MODE === 'palette';
 
-// Colour draft of 2027-01-01, not final: uyu decides. Per code: the
+// Colour draft of 2027-01-01, rock cooled after review. Per code: the
 // colour the scene has now, then the draft's main, dark and light tone.
 // Surfaces are moved by the ratio main / now, so seasons, night and
 // painted shading still show through. The draft's roughness table has
@@ -24,7 +24,7 @@ const DRAFT = {
   grass: [0x7fc95e, 0x6fa85c, 0x598a4c, 0x87bc6b],
   sand: [0xd6bd92, 0xd9be8c, 0xc9a96f, 0xd9be8c],
   wood: [0xc9a17a, 0x8a5a3b, 0x6e452b, 0xa97a52],
-  rock: [0x675e71, 0x8b8d89, 0x6f726e, 0x8b8d89],
+  rock: [0x675e71, 0x6e7a9c, 0x58627e, 0x6e7a9c], // bluer than it looks: the warm sun turns a neutral grey khaki
   paving_stones: [0xe8dcc3, 0xb8aea0, 0x9c9284, 0xb8aea0],
 };
 const linear = (hex) => [16, 8, 0].map((shift) => {
