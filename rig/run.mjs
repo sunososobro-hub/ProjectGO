@@ -1,0 +1,26 @@
+// node run.mjs <repoRoot> <path?query> <out.png> [waitMs] [evalFile]
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const NM='/home/claude/w/npm/node_modules/'; const { chromium }=createRequire(NM)('playwright-core');
+const [root,url,out,wait='0',ev]=process.argv.slice(2);
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.yaml':'text/yaml','.wasm':'application/wasm','.glb':'model/gltf-binary','.webmanifest':'application/json'};
+const send=f=>({status:fs.existsSync(f)?200:404,contentType:types[path.extname(f)]||'application/octet-stream',body:fs.existsSync(f)?fs.readFileSync(f):'',headers:{'access-control-allow-origin':'*'}});
+const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0])).replace(/\/$/,'/index.html');const r=send(f);s.writeHead(r.status,{'content-type':r.contentType});s.end(r.body);}).listen(0);
+const port=srv.address().port;
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--ignore-gpu-blocklist']});
+const c=await b.newContext({viewport:{width:900,height:560},serviceWorkers:'block'}); const p=await c.newPage(); const log=[],gone=[];
+p.on('console',m=>log.push(m.type()+' '+m.text())); p.on('pageerror',e=>log.push('PAGEERROR '+e.message));
+await p.route(u=>u.hostname!=='localhost',r=>{const u=new URL(r.request().url());
+  const m=u.href.match(/npm\/three@0\.(160|187)\.0\/(.*?)(\?|$)/); if(m) return r.fulfill(send(NM+'three'+m[1]+'/'+m[2]));
+  if(u.pathname.endsWith('terrain-only.glb')) return r.fulfill(send('/home/claude/w/rig/terrain-only.glb'));
+  if(u.pathname.includes('atlas-full')) return r.fulfill(send('/home/claude/w/rig/atlas.glb'));
+  gone.push(u.href.slice(0,120)); return r.fulfill({status:404,body:'',headers:{'access-control-allow-origin':'*'}});});
+if(process.env.SAVE) await p.addInitScript(s=>localStorage.setItem('townplace_save',s),process.env.SAVE);
+await p.goto(`http://localhost:${port}/${url}`,{waitUntil:'domcontentloaded',timeout:60000});
+if(url.includes('proof=')) await p.waitForFunction(()=>window.__townplace?.proof?.ready,null,{timeout:180000});
+await p.waitForTimeout(+wait);
+let r=url.includes('proof=')?await p.evaluate(()=>window.__townplace.proof.stats):null;
+if(ev) r=await p.evaluate(fs.readFileSync(ev,'utf8'));
+if(out!=='-') await p.screenshot({path:out,timeout:120000});
+console.log(JSON.stringify({url,r}));
+if(process.env.LOG) console.log([...new Set(log)].slice(0,60).join('\n'),'\nblocked:',[...new Set(gone)].join('\n'));
+await b.close(); srv.close();

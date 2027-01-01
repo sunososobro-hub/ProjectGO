@@ -1,0 +1,1 @@
+(()=>{const c=document.querySelector('canvas');const r=document.createElement('style');r.textContent='body *{visibility:hidden!important} canvas{visibility:visible!important}';document.head.append(r);return window.__townplace.proof.stats})()
